@@ -33,8 +33,10 @@ import 'package:langchain_core/prompts.dart'
     show ChatPromptTemplate, HumanChatMessagePromptTemplate;
 import 'package:path_provider/path_provider.dart';
 
-/// Colours of the white bottom sheet (soft grey fields on white, like the
-/// design), with a dark counterpart.
+/// Colours of the bottom sheet and of the selection bars. They follow the
+/// READING page (its background and text colours), not the app theme: on a
+/// cream page the sheet is a lighter cream-white, on a dark page a lifted dark
+/// grey, so the two always look like one piece.
 class AssistPalette {
   const AssistPalette({
     required this.sheet,
@@ -44,6 +46,7 @@ class AssistPalette {
     required this.muted,
     required this.card,
     required this.accent,
+    required this.border,
   });
 
   final Color sheet;
@@ -53,29 +56,50 @@ class AssistPalette {
   final Color muted;
   final Color card;
   final Color accent;
+  final Color border;
+
+  static Color _parse(String hex, Color fallback) {
+    try {
+      var h = hex.replaceAll('#', '').trim();
+      if (h.length == 6) h = 'FF$h';
+      return Color(int.parse(h, radix: 16));
+    } catch (e) {
+      return fallback;
+    }
+  }
 
   static AssistPalette of(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    if (theme.brightness == Brightness.dark) {
+    final theme = Prefs().readTheme;
+    final page = _parse(theme.backgroundColor, const Color(0xFFFBFBF3));
+    final ink = _parse(theme.textColor, const Color(0xFF343434));
+
+    if (page.computeLuminance() < 0.35) {
+      final sheet = Color.alphaBlend(
+        Colors.white.withValues(alpha: 0.08),
+        page,
+      );
       return AssistPalette(
-        sheet: scheme.surfaceContainerHigh,
-        track: scheme.surfaceContainerHighest,
-        raised: scheme.surfaceContainer,
-        text: scheme.onSurface,
-        muted: scheme.onSurfaceVariant,
-        card: scheme.surfaceContainerHighest,
-        accent: const Color(0xFFE08A73),
+        sheet: sheet,
+        track: Color.alphaBlend(Colors.white.withValues(alpha: 0.07), sheet),
+        raised: Color.alphaBlend(Colors.white.withValues(alpha: 0.14), sheet),
+        text: Color.lerp(ink, Colors.white, 0.12)!,
+        muted: Color.alphaBlend(ink.withValues(alpha: 0.6), sheet),
+        card: Color.alphaBlend(Colors.white.withValues(alpha: 0.07), sheet),
+        accent: const Color(0xFFE59A84),
+        border: Colors.white.withValues(alpha: 0.10),
       );
     }
-    return const AssistPalette(
-      sheet: Color(0xFFFFFFFF),
-      track: Color(0xFFF1EFEA),
-      raised: Color(0xFFFFFFFF),
-      text: Color(0xFF1F1F1F),
-      muted: Color(0xFF6E6B66),
-      card: Color(0xFFF1EFEA),
-      accent: Color(0xFFC4604B),
+
+    final sheet = Color.alphaBlend(Colors.white.withValues(alpha: 0.72), page);
+    return AssistPalette(
+      sheet: sheet,
+      track: Color.alphaBlend(Colors.black.withValues(alpha: 0.05), sheet),
+      raised: Colors.white,
+      text: Color.lerp(ink, Colors.black, 0.2)!,
+      muted: Color.alphaBlend(ink.withValues(alpha: 0.58), sheet),
+      card: Color.alphaBlend(Colors.black.withValues(alpha: 0.045), sheet),
+      accent: const Color(0xFFB65A44),
+      border: Colors.black.withValues(alpha: 0.08),
     );
   }
 }
@@ -583,15 +607,15 @@ class WhoRecallState extends ConsumerState<WhoRecall> {
     final first = _first!;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 12),
       child: Material(
         color: p.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           onTap: _jumpToFirst,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             child: Row(
               children: [
                 Expanded(
@@ -615,7 +639,7 @@ class WhoRecallState extends ConsumerState<WhoRecall> {
                               ),
                           ],
                         ),
-                        style: const TextStyle(fontSize: 15),
+                        style: const TextStyle(fontSize: 13.5),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -626,7 +650,7 @@ class WhoRecallState extends ConsumerState<WhoRecall> {
                             first.heading,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 14, color: p.muted),
+                            style: TextStyle(fontSize: 12.5, color: p.muted),
                           ),
                         ),
                     ],
@@ -653,26 +677,26 @@ class WhoRecallState extends ConsumerState<WhoRecall> {
   }) {
     return Material(
       color: p.card,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 19, color: p.accent),
-              const SizedBox(width: 9),
+              Icon(icon, size: 17, color: p.accent),
+              const SizedBox(width: 7),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
                   color: p.text,
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 9), trailing],
+              if (trailing != null) ...[const SizedBox(width: 7), trailing],
             ],
           ),
         ),
@@ -683,10 +707,10 @@ class WhoRecallState extends ConsumerState<WhoRecall> {
   Widget _actions(AssistPalette p) {
     final tokens = _facts.isEmpty ? 0 : estimateTokens(_detailedPrompt);
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 12),
       child: Wrap(
-        spacing: 10,
-        runSpacing: 10,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           _pillButton(
             p,
@@ -705,10 +729,10 @@ class WhoRecallState extends ConsumerState<WhoRecall> {
                 children: [
                   Text(
                     '≈ $tokens',
-                    style: TextStyle(fontSize: 13.5, color: p.muted),
+                    style: TextStyle(fontSize: 12, color: p.muted),
                   ),
-                  const SizedBox(width: 2),
-                  Icon(Icons.bolt, size: 17, color: p.accent),
+                  const SizedBox(width: 1),
+                  Icon(Icons.bolt, size: 15, color: p.accent),
                 ],
               ),
             ),
@@ -733,7 +757,7 @@ class WhoRecallState extends ConsumerState<WhoRecall> {
   @override
   Widget build(BuildContext context) {
     final p = AssistPalette.of(context);
-    final body = TextStyle(fontSize: 16, height: 1.7, color: p.text);
+    final body = TextStyle(fontSize: 14.5, height: 1.75, color: p.text);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -741,7 +765,7 @@ class WhoRecallState extends ConsumerState<WhoRecall> {
         if (_error != null) ...[
           Text(
             _error!,
-            style: TextStyle(fontSize: 14, height: 1.55, color: p.muted),
+            style: TextStyle(fontSize: 13, height: 1.55, color: p.muted),
           ),
           TextButton(
             onPressed: redo,
