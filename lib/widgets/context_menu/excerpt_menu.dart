@@ -316,12 +316,13 @@ class ExcerptMenuState extends State<ExcerptMenu> {
         ? widget.decoration
         : BoxDecoration(
             color: p.sheet,
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: p.border),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.16),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
               ),
             ],
           );
@@ -333,24 +334,24 @@ class ExcerptMenuState extends State<ExcerptMenu> {
       bool active = false,
     }) {
       return InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: SizedBox(
-            width: 64,
+            width: 54,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 25, color: active ? p.accent : p.text),
-                const SizedBox(height: 5),
+                Icon(icon, size: 22, color: active ? p.accent : p.text),
+                const SizedBox(height: 4),
                 Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 11,
                     color: active ? p.accent : p.text,
                   ),
                 ),
@@ -361,43 +362,50 @@ class ExcerptMenuState extends State<ExcerptMenu> {
       );
     }
 
-    Widget annotationMenu = Material(
-      type: MaterialType.transparency,
-      child: Container(
-        padding: const EdgeInsets.all(6),
-        decoration: barDecoration,
-        child: AxisFlex(
-          axis: widget.axis,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            iconButton(onPressed: deleteHandler, icon: deleteIcon()),
-            for (final type in notesType) typeButton(type.type, type.icon),
-            for (String color in notesColors) colorButton(color),
-            Tooltip(
-              message: _label(
-                'تمييز مؤقت لكل المطابقات (اضغط مرة أخرى للإزالة)',
-                'Temporarily mark every match (press again to remove)',
-              ),
-              child: iconButton(
-                icon: Icon(
-                  temporaryMarksActive(widget.annoContent)
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+    Widget annotationMenu = Theme(
+      data: Theme.of(context).copyWith(
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(foregroundColor: p.text),
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          decoration: barDecoration,
+          child: AxisFlex(
+            axis: widget.axis,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              iconButton(onPressed: deleteHandler, icon: deleteIcon()),
+              for (final type in notesType) typeButton(type.type, type.icon),
+              for (String color in notesColors) colorButton(color),
+              Tooltip(
+                message: _label(
+                  'تمييز مؤقت لكل المطابقات (اضغط مرة أخرى للإزالة)',
+                  'Temporarily mark every match (press again to remove)',
                 ),
-                onPressed: toggleOccurrenceMarks,
+                child: iconButton(
+                  icon: Icon(
+                    temporaryMarksActive(widget.annoContent)
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                  onPressed: toggleOccurrenceMarks,
+                ),
               ),
-            ),
-            Tooltip(
-              message: _label(
-                'تظليل دائم لكل المطابقات في الكتاب',
-                'Highlight every match in the book (saved)',
+              Tooltip(
+                message: _label(
+                  'تظليل دائم لكل المطابقات في الكتاب',
+                  'Highlight every match in the book (saved)',
+                ),
+                child: iconButton(
+                  icon: const Icon(Icons.format_color_fill),
+                  onPressed: highlightAllOccurrences,
+                ),
               ),
-              child: iconButton(
-                icon: const Icon(Icons.format_color_fill),
-                onPressed: highlightAllOccurrences,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
