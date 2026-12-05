@@ -577,6 +577,7 @@ class _ContextMenuOverlayState extends State<_ContextMenuOverlay>
                                 annoCfi: widget.annoCfi,
                                 selectionRect: widget.selectionRect,
                                 onClose: widget.onClose,
+                                hidden: _showReaderNoteMenu,
                               ),
                             ],
                           ),
