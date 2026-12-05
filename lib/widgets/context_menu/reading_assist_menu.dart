@@ -39,6 +39,7 @@ class ReadingAssistMenu extends StatefulWidget {
     this.annoCfi = '',
     this.selectionRect,
     this.onClose,
+    this.hidden = false,
   });
 
   final String content;
@@ -55,12 +56,22 @@ class ReadingAssistMenu extends StatefulWidget {
   /// Closes the whole selection menu.
   final VoidCallback? onClose;
 
+  /// True while a note is being written: the sheet steps aside.
+  final bool hidden;
+
   @override
   State<ReadingAssistMenu> createState() => _ReadingAssistMenuState();
 }
 
 class _ReadingAssistMenuState extends State<ReadingAssistMenu> {
   OverlayEntry? _entry;
+  late final ValueNotifier<bool> _hidden = ValueNotifier<bool>(widget.hidden);
+
+  @override
+  void didUpdateWidget(ReadingAssistMenu oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _hidden.value = widget.hidden;
+  }
 
   @override
   void initState() {
@@ -82,6 +93,7 @@ class _ReadingAssistMenuState extends State<ReadingAssistMenu> {
         selectionRect: widget.selectionRect,
         onDismiss: _close,
         onJump: widget.onClose,
+        hidden: _hidden,
       ),
     );
     overlay.insert(_entry!);
@@ -96,6 +108,7 @@ class _ReadingAssistMenuState extends State<ReadingAssistMenu> {
   @override
   void dispose() {
     _close();
+    _hidden.dispose();
     super.dispose();
   }
 
@@ -120,6 +133,7 @@ class AssistSheet extends StatefulWidget {
     super.key,
     required this.content,
     required this.onDismiss,
+    required this.hidden,
     this.contextText,
     this.annoCfi = '',
     this.selectionRect,
@@ -132,6 +146,7 @@ class AssistSheet extends StatefulWidget {
   final Rect? selectionRect;
   final VoidCallback onDismiss;
   final VoidCallback? onJump;
+  final ValueListenable<bool> hidden;
 
   @override
   State<AssistSheet> createState() => _AssistSheetState();
@@ -345,9 +360,9 @@ class _AssistSheetState extends State<AssistSheet> {
     if (_dictionaryMode) {
       _translationWidget = DefaultTextStyle.merge(
         style: const TextStyle(
-          fontSize: 26,
-          fontWeight: FontWeight.w700,
-          height: 1.3,
+          fontSize: 19,
+          fontWeight: FontWeight.w600,
+          height: 1.4,
         ),
         child: AiStream(
           prompt: _payload(
@@ -460,7 +475,7 @@ class _AssistSheetState extends State<AssistSheet> {
 
   Widget _languageRow(AssistPalette p) {
     return DefaultTextStyle.merge(
-      style: TextStyle(fontSize: 13, color: p.muted),
+      style: TextStyle(fontSize: 12, color: p.muted),
       child: Row(
         children: [
           Icon(Icons.translate, size: 15, color: p.muted),
@@ -489,10 +504,10 @@ class _AssistSheetState extends State<AssistSheet> {
       onTap: () => _setScope(index),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
           color: selected ? p.track : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected ? Colors.transparent : p.track,
             width: 1.5,
@@ -501,7 +516,7 @@ class _AssistSheetState extends State<AssistSheet> {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? p.text : p.muted,
           ),
@@ -528,9 +543,9 @@ class _AssistSheetState extends State<AssistSheet> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _scopeChips(p),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         DefaultTextStyle.merge(
-          style: TextStyle(fontSize: 16, height: 1.65, color: p.text),
+          style: TextStyle(fontSize: 14.5, height: 1.7, color: p.text),
           child: KeyedSubtree(
             key: ValueKey('translation-$_translationVersion'),
             child:
@@ -565,7 +580,7 @@ class _AssistSheetState extends State<AssistSheet> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
         text,
-        style: TextStyle(fontSize: 14, height: 1.5, color: p.muted),
+        style: TextStyle(fontSize: 13, height: 1.5, color: p.muted),
       ),
     );
   }
@@ -605,7 +620,7 @@ class _AssistSheetState extends State<AssistSheet> {
           recent: ctx.recent,
         );
         return DefaultTextStyle.merge(
-          style: TextStyle(fontSize: 16, height: 1.7, color: p.text),
+          style: TextStyle(fontSize: 14.5, height: 1.75, color: p.text),
           child: AiStream(
             key: ValueKey('explain-$_version'),
             prompt: _payload(prompt),
@@ -654,12 +669,12 @@ class _AssistSheetState extends State<AssistSheet> {
         _overshoot = 0;
       },
       child: SizedBox(
-        height: 26,
+        height: 20,
         width: double.infinity,
         child: Center(
           child: Container(
-            width: 44,
-            height: 5,
+            width: 36,
+            height: 4,
             decoration: BoxDecoration(
               color: p.muted.withValues(alpha: 0.35),
               borderRadius: BorderRadius.circular(3),
@@ -679,11 +694,11 @@ class _AssistSheetState extends State<AssistSheet> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(vertical: 11),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? p.raised : Colors.transparent,
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(13),
             boxShadow: selected
                 ? [
                     BoxShadow(
@@ -699,7 +714,7 @@ class _AssistSheetState extends State<AssistSheet> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 15.5,
+              fontSize: 13.5,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color: selected ? p.text : p.muted,
             ),
@@ -712,10 +727,10 @@ class _AssistSheetState extends State<AssistSheet> {
   /// Order as in the design: Translation, Who's this?, Explain.
   Widget _tabBar(AssistPalette p) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: p.track,
-        borderRadius: BorderRadius.circular(19),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
@@ -741,10 +756,10 @@ class _AssistSheetState extends State<AssistSheet> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
         decoration: BoxDecoration(
           color: selected ? p.raised : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           boxShadow: selected
               ? [
                   BoxShadow(
@@ -758,7 +773,7 @@ class _AssistSheetState extends State<AssistSheet> {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: 12.5,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? p.text : p.muted,
           ),
@@ -775,7 +790,7 @@ class _AssistSheetState extends State<AssistSheet> {
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
             color: p.track,
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(15),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -802,7 +817,7 @@ class _AssistSheetState extends State<AssistSheet> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _contextBar(p),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         WhoRecall(
           key: _whoKey,
           selected: widget.content,
@@ -822,6 +837,22 @@ class _AssistSheetState extends State<AssistSheet> {
     if (index == 0) return _translateBody(p);
     if (index == 2) return _whoBody(p);
     return _aiBody(p);
+  }
+
+  /// Makes the app's buttons, spinners and icons read well on the sheet.
+  ThemeData _sheetTheme(BuildContext context, AssistPalette p) {
+    final base = Theme.of(context);
+    return base.copyWith(
+      colorScheme: base.colorScheme.copyWith(primary: p.accent),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: p.accent,
+          textStyle: const TextStyle(fontSize: 13),
+        ),
+      ),
+      iconTheme: base.iconTheme.copyWith(color: p.muted),
+      dividerColor: p.border,
+    );
   }
 
   @override
@@ -864,62 +895,72 @@ class _AssistSheetState extends State<AssistSheet> {
           height: height,
           decoration: BoxDecoration(
             color: p.sheet,
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: p.border),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.18),
-                blurRadius: 28,
-                offset: const Offset(0, 8),
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 22,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
-          child: DefaultTextStyle.merge(
-            style: TextStyle(color: p.text),
-            child: Column(
-              children: [
-                _handle(p),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: _tabBar(p),
-                ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: IndexedStack(
-                    index: _tab,
-                    sizing: StackFit.expand,
-                    children: [
-                      for (var i = 0; i < 3; i++)
-                        SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
-                          child: _bodyFor(p, i),
-                        ),
-                    ],
-                  ),
-                ),
-                // The language row needs room: hidden when the sheet is very small.
-                if (_tab == 0 && height >= 250) ...[
-                  Divider(height: 1, color: p.track),
+          child: Theme(
+            data: _sheetTheme(context, p),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: p.text),
+              child: Column(
+                children: [
+                  _handle(p),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: _languageRow(p),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: _tabBar(p),
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: IndexedStack(
+                      index: _tab,
+                      sizing: StackFit.expand,
+                      children: [
+                        for (var i = 0; i < 3; i++)
+                          SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                            child: _bodyFor(p, i),
+                          ),
+                      ],
                     ),
                   ),
+                  // The language row needs room: hidden when the sheet is very small.
+                  if (_tab == 0 && height >= 250) ...[
+                    Divider(height: 1, color: p.border),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _languageRow(p),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
 
-    return Positioned(
-      left: 12,
-      right: 12,
-      top: atTop ? topInset : null,
-      bottom: atTop ? null : bottomMargin,
+    // Hidden (not rebuilt) while a note is being written, so the sheet and
+    // the note box never fight for the screen.
+    return ValueListenableBuilder<bool>(
+      valueListenable: widget.hidden,
       child: PointerInterceptor(child: sheet),
+      builder: (context, hidden, child) => Positioned(
+        left: 12,
+        right: 12,
+        top: atTop ? topInset : null,
+        bottom: atTop ? null : bottomMargin,
+        child: Offstage(offstage: hidden, child: child),
+      ),
     );
   }
 }
