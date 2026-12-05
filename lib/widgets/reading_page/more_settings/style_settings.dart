@@ -1,3 +1,4 @@
+// FILE PATH: lib/widgets/reading_page/more_settings/style_settings.dart  (existing file, modified: 2 lines)
 import 'package:anx_reader/config/shared_preference_provider.dart';
 import 'package:anx_reader/enums/text_alignment.dart';
 import 'package:anx_reader/enums/writing_mode.dart';
@@ -6,6 +7,7 @@ import 'package:anx_reader/models/book_style.dart';
 import 'package:anx_reader/page/reading_page.dart';
 import 'package:anx_reader/widgets/icon_and_text.dart';
 import 'package:anx_reader/widgets/reading_page/more_settings/custom_css_editor.dart';
+import 'package:anx_reader/widgets/reading_page/more_settings/natural_spacing_control.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsx_plus/iconsx_plus.dart';
 
@@ -343,6 +345,7 @@ class _StyleSettingsState extends State<StyleSettings> {
           const SizedBox(height: 16),
           const Divider(),
           textAlignment(),
+          const NaturalSpacingControl(),
           CustomCSSEditor(),
         ],
       ),
